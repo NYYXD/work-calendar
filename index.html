@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>업무 캘린더 2027</title>
+<style>
+:root{
+  --bg:#0f1420; --card:#1a2233; --card2:#212b40; --border:#2c3a55;
+  --text:#e8edf5; --sub:#8b9bb4; --red:#ff6b6b; --sat:#7aa2ff; --sun:#ff8a8a;
+  --accent:#5eead4; --subholiday:#fbbf24;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI','Malgun Gothic',sans-serif;padding:20px;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:var(--sub);font-size:13px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.card h2{font-size:15px;color:var(--accent);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+
+/* calendar */
+.nav{display:flex;gap:6px}
+.nav button{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 12px;cursor:pointer;font-size:14px}
+.nav button:hover{background:var(--border)}
+.month-label{font-size:18px;font-weight:600;margin-bottom:12px;text-align:center}
+table.cal{width:100%;border-collapse:collapse;table-layout:fixed}
+table.cal th{color:var(--sub);font-size:12px;padding:6px 0;font-weight:600}
+table.cal td{padding:0;height:52px;vertical-align:top;border:1px solid var(--border);border-radius:6px;position:relative}
+table.cal td.dim{color:#3a4761;border-color:#20293c}
+.daynum{font-size:13px;padding:4px 6px}
+td.sat .daynum{color:var(--sat)} td.sun .daynum{color:var(--sun)}
+td.holiday .daynum{color:var(--red);font-weight:700}
+td.holiday{background:rgba(255,107,107,.07)}
+td.today{outline:2px solid var(--accent);outline-offset:-2px}
+.hname{display:block;font-size:10px;color:var(--red);padding:0 4px;line-height:1.2;overflow:hidden}
+td.substitute .hname{color:var(--subholiday)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:11px;color:var(--sub)}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.h{background:var(--red)} .dot.s{background:var(--subholiday)}
+.dot.sat{background:var(--sat)} .dot.sun{background:var(--sun)}
+
+/* todo */
+.todo-list{list-style:none}
+.todo-empty{color:var(--sub);font-size:13px;text-align:center;padding:32px 0;border:1px dashed var(--border);border-radius:10px;line-height:1.7}
+.hint{margin-top:12px;font-size:11px;color:var(--sub);background:var(--card2);border-radius:8px;padding:10px;line-height:1.6}
+footer{margin-top:18px;color:#55617d;font-size:11px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📅 업무 캘린더</h1>
+  <div class="desc">2027년 · 한국 공휴일 반영 (한국천문연구원 특일정보 기준)</div>
+
+  <div class="grid">
+    <!-- 캘린더 위젯 -->
+    <div class="card">
+      <h2>🗓️ 2027 달력
+        <span class="nav">
+          <button onclick="moveMonth(-1)">◀</button>
+          <button onclick="resetMonth()">2027</button>
+          <button onclick="moveMonth(1)">▶</button>
+        </span>
+      </h2>
+      <div class="month-label" id="monthLabel"></div>
+      <table class="cal" id="calTable"></table>
+      <div class="legend">
+        <span><i class="dot h"></i>공휴일</span>
+        <span><i class="dot s"></i>대체공휴일</span>
+        <span><i class="dot sat"></i>토요일</span>
+        <span><i class="dot sun"></i>일요일</span>
+      </div>
+    </div>
+
+    <!-- 할 일 위젯 -->
+    <div class="card">
+      <h2>✅ 해야할 일 <span style="color:var(--sub);font-size:12px">0건</span></h2>
+      <ul class="todo-list" id="todoList">
+        <li class="todo-empty">등록된 할 일이 없습니다<br>무엇을 넣을지 알려주세요 📝</li>
+      </ul>
+      <div class="hint">💡 이 위젯은 준비 중입니다.<br>항목·형식(마감일, 담당자, 진행상태 등)을 알려주면 바로 반영합니다.</div>
+    </div>
+  </div>
+  <footer>업무 캘린더 · 2027 공휴일 24일(대체공휴일 7일 포함) · 최근 갱신 2026-12-29</footer>
+</div>
+
+<script>
+const HOLIDAYS_2027 = {
+  '1-1':'1월1일','1월1일':'1월1일',
+  '2-6':'설날','2-7':'설날','2-8':'설날',
+  '2-9':'대체공휴일(설)',
+  '3-1':'삼일절',
+  '5-1':'노동절','5-3':'대체공휴일(노동절)',
+  '5-5':'어린이날','5-13':'부처님오신날',
+  '6-6':'현충일',
+  '7-17':'제헌절','7-19':'대체공휴일(제헌절)',
+  '8-15':'광복절','8-16':'대체공휴일(광복절)',
+  '9-14':'추석','9-15':'추석','9-16':'추석',
+  '10-3':'개천절','10-4':'대체공휴일(개천절)',
+  '10-9':'한글날','10-11':'대체공휴일(한글날)',
+  '12-25':'기독탄신일','12-27':'대체공휴일(성탄절)'
+};
+const YEAR=2027, MONTHS=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const DOW=['일','월','화','수','목','금','토'];
+let cur=0; // 2026년이라면 11월쯤 보여주되 기본은 1월
+(function(){const now=new Date();if(now.getFullYear()===YEAR)cur=now.getMonth();})();
+
+function render(){
+  document.getElementById('monthLabel').textContent=`${YEAR}년 ${MONTHS[cur]}`;
+  const first=new Date(YEAR,cur,1), start=first.getDay(),
+        days=new Date(YEAR,cur+1,0).getDate(),
+        prevDays=new Date(YEAR,cur,0).getDate();
+  let html='<tr>'+DOW.map((d,i)=>`<th style="color:${i===0?'var(--sun)':i===6?'var(--sat)':'var(--sub)'}">${d}</th>`).join('')+'</tr><tr>';
+  let cell=0;
+  for(let i=start-1;i>=0;i--){html+=`<td class="dim"><span class="daynum">${prevDays-i}</span></td>`;cell++;}
+  const today=new Date();
+  for(let d=1;d<=days;d++){
+    if(cell===7){html+='</tr><tr>';cell=0;}
+    const key=`${cur+1}-${d}`, h=HOLIDAYS_2027[key];
+    const dow=(start+d-1)%7;
+    let cls=[], style='';
+    if(dow===0)cls.push('sun'); else if(dow===6)cls.push('sat');
+    if(h){cls.push('holiday'); if(h.startsWith('대체'))cls.push('substitute');}
+    if(today.getFullYear()===YEAR&&today.getMonth()===cur&&today.getDate()===d)cls.push('today');
+    html+=`<td class="${cls.join(' ')}"><span class="daynum">${d}</span>${h?`<span class="hname">${h}</span>`:''}</td>`;
+    cell++;
+  }
+  let n=1; while(cell<7&&cell!==0){html+=`<td class="dim"><span class="daynum">${n++}</span></td>`;cell++;}
+  html+='</tr>';
+  document.getElementById('calTable').innerHTML=html;
+}
+function moveMonth(dir){cur=(cur+dir+12)%12;render();}
+function resetMonth(){cur=0;render();}
+render();
+</script>
+</body>
+</html>
