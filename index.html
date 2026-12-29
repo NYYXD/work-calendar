@@ -171,7 +171,7 @@ function moveMonth(dir){cur=(cur+dir+12)%12;render();}
 function resetMonth(){cur=0;render();}
 let EARN_W={}, EARN_H={}, EARN_T={};
 const earn=k=>(EARN_W[k]||[]).concat(EARN_H[k]||[]).concat(EARN_T[k]||[]);
-fetch('earnings.json').then(r=>r.json()).then(j=>{EARN_W=j.watch||j.events||{};EARN_H=j.holdings||{};EARN_T=j.usTable||{};render();}).catch(()=>{});
+fetch('earnings.json?t='+Date.now()).then(r=>r.json()).then(j=>{EARN_W=j.watch||j.events||{};EARN_H=j.holdings||{};EARN_T=j.usTable||{};render();}).catch(()=>{});
 render();
 </script>
 </body>
