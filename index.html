@@ -188,6 +188,7 @@ const EVENTS_2027 = {
 '12-16':["ECB 금리결정"], '12-9':["KR선물옵션 동시만기"], '12-8':["08:00 GDP,GNI 잠정치"], '12-1':["10:00 수출데이터", "ISM 제조업 PMI"], '12-3':["15:30 금융, 메모리, 시가총액 테이블", "22:30 US 시간당임금", "ISM 서비스업 PMI"], '12-6':["08:00 회의 시황자료"], '12-10':["15:30 금융, 메모리, 시가총액 테이블", "22:30 US CPI"], '12-13':["08:00 수출데이터", "08:00 회의 시황자료"], '12-17':["15:30 금융, 메모리, 시가총액 테이블", "BOJ 금리결정", "US선물옵션 동시만기"], '12-20':["08:00 회의 시황자료"], '12-21':["10:00 수출데이터"], '12-22':["22:30 US PCE"], '12-24':["15:30 금융, 메모리, 시가총액 테이블"], '12-28':["08:00 회의 시황자료"], '12-31':["15:30 금융, 메모리, 시가총액 테이블"],
 };
 const evColor=t=>t.includes('금리결정')||t.includes('옵션')||t.includes('MSCI')||t.includes('PMI')?'#9ca3af':t.includes('CPI')||t.includes('PCE')||t.includes('시간당임금')?'#a78bfa':t.includes('US실적 테이블')?'#34d399':t.includes('수출')?'#38bdf8':t.includes('GDP')||t.includes('GNI')?'#b57a4a':t.includes('PER/PBR')||t.includes('우발부채')||t.includes('한국증권금융')?'#f472b6':t.includes('회의')||t.includes('테이블')?'#fbbf24':t.includes('실적')?'#ffffff':'var(--accent)';
+const evW=t=>{const c=evColor(t);return (c==='#9ca3af'||c==='#ffffff')?400:700};
 const YEAR=2027, MONTHS=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
 const DOW=['일','월','화','수','목','금','토'];
 let cur=0; // 2026년이라면 11월쯤 보여주되 기본은 1월
@@ -212,7 +213,7 @@ function render(){
     if(h){cls.push('holiday'); if(h.startsWith('대체'))cls.push('substitute');}
     if(today.getFullYear()===YEAR&&today.getMonth()===cur&&today.getDate()===d)cls.push('today');
     const evs=(EVENTS_2027[key]||[]).concat(earn(key));
-    html+=`<td class="${cls.join(' ')}"><span class="daynum">${d}</span>${h?`<span class="hname">${h}</span>`:''}${evs.map(e=>`<span class="ename" style="color:${evColor(e)}">${e}</span>`).join('')}</td>`;
+    html+=`<td class="${cls.join(' ')}"><span class="daynum">${d}</span>${h?`<span class="hname">${h}</span>`:''}${evs.map(e=>`<span class="ename" style="color:${evColor(e)};font-weight:${evW(e)}">${e}</span>`).join('')}</td>`;
     cell++;
   }
   let n=1; while(cell<7&&cell!==0){html+=`<td class="dim"><span class="daynum">${n++}</span></td>`;cell++;}
@@ -224,7 +225,7 @@ function renderTodo(){
   const items=[];
   for(let d=1;d<=31;d++){const ev=(EVENTS_2027[`${cur+1}-${d}`]||[]).concat(earn(`${cur+1}-${d}`));if(ev.length)ev.forEach(t=>items.push({d,t}));}
   document.getElementById('todoCount').textContent=items.length+'건';
-  document.getElementById('todoList').innerHTML=items.length?items.map(i=>`<li style="display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--sub)">${MONTHS[cur]} ${i.d}일</span><span style="color:${evColor(i.t)};text-align:right">${i.t}</span></li>`).join(''):'<li class="todo-empty">이 달의 일정이 없습니다</li>';
+  document.getElementById('todoList').innerHTML=items.length?items.map(i=>`<li style="display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--sub)">${MONTHS[cur]} ${i.d}일</span><span style="color:${evColor(i.t)};font-weight:${evW(i.t)};text-align:right">${i.t}</span></li>`).join(''):'<li class="todo-empty">이 달의 일정이 없습니다</li>';
 }
 function moveMonth(dir){cur=(cur+dir+12)%12;render();}
 
@@ -233,7 +234,7 @@ function renderToday(){
   const pd=document.getElementById('prevDate'), pl=document.getElementById('prevList');
   const tdd=document.getElementById('todayDate'), tl=document.getElementById('todayList');
   const cnt=document.getElementById('todayCount');
-  const item=t=>`<li><span style="color:${evColor(t)}">${t}</span></li>`;
+  const item=t=>`<li><span style="color:${evColor(t)};font-weight:${evW(t)}">${t}</span></li>`;
   let todayRows='', prevRows='';
   if(ty===YEAR){
     const tk=(now.getMonth()+1)+'-'+now.getDate();
