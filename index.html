@@ -101,7 +101,7 @@ footer{margin-top:18px;color:#55617d;font-size:11px;text-align:center}
 
     <!-- 해야할 일 위젯 -->
     <div class="card">
-      <h2>✅ 해야할 일 <span id="todoCount" style="color:var(--sub);font-size:12px">0건</span></h2>
+      <h2>✅ 일정 <span id="todoCount" style="color:var(--sub);font-size:12px">0건</span></h2>
       <ul class="todo-list" id="todoList">
         <li class="todo-empty">이 달의 일정이 없습니다</li>
       </ul>
@@ -225,7 +225,7 @@ function renderTodo(){
   const items=[];
   for(let d=1;d<=31;d++){const ev=(EVENTS_2027[`${cur+1}-${d}`]||[]).concat(earn(`${cur+1}-${d}`));if(ev.length)ev.forEach(t=>items.push({d,t}));}
   document.getElementById('todoCount').textContent=items.length+'건';
-  document.getElementById('todoList').innerHTML=items.length?items.map(i=>`<li style="display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--sub)">${MONTHS[cur]} ${i.d}일</span><span style="color:${evColor(i.t)};font-weight:${evW(i.t)};text-align:right">${i.t}</span></li>`).join(''):'<li class="todo-empty">이 달의 일정이 없습니다</li>';
+  document.getElementById('todoList').innerHTML=items.length?items.map(i=>`<li style="display:flex;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--sub);min-width:66px;flex-shrink:0">${MONTHS[cur]} ${i.d}일</span><span style="color:${evColor(i.t)};font-weight:${evW(i.t)};text-align:left">${i.t}</span></li>`).join(''):'<li class="todo-empty">이 달의 일정이 없습니다</li>';
 }
 function moveMonth(dir){cur=(cur+dir+12)%12;render();}
 
