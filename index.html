@@ -109,8 +109,8 @@ footer{margin-top:18px;color:#55617d;font-size:11px;text-align:center}
           <li><i class="dot" style="background:#a78bfa"></i><div>미국경제지표 36건<div class="info-sub">시간당임금·CPI·PCE 각 12 · BLS/BEA 공식 일정 · 서머타임 반영 KST</div></div></li>
           <li><i class="dot" style="background:#38bdf8"></i><div>수출데이터 36건<div class="info-sub">매월 1·11·21일 10:00 · 주말·공휴일은 다음 평일 08:00</div></div></li>
           <li><i class="dot" style="background:#fbbf24"></i><div>주간 업무 104건<div class="info-sub">첫 평일 08:00 회의 시황자료 52 · 마지막 평일 15:30 금융/메모리/시총 테이블 52</div></div></li>
-          <li><i class="dot" style="background:#fff"></i><div>US실적 <span id="cntUS">-</span>종목 · US실적 테이블 <span id="cntUST">-</span>건<div class="info-sub">earningsapi.com · 확정/추정 구분 · 실적 다음 평일 08:00 보고</div></div></li>
-          <li><i class="dot" style="background:#fff"></i><div>KR실적 <span id="cntKR">-</span>건 (잠정/확정)<div class="info-sub">보유 8종목(KIS 계좌) + 삼성전자 관심 · DART 과거 패턴 추정치</div></div></li>
+          <li><i class="dot" style="background:#fff"></i><div>US실적 <span id="cntUS">-</span>종목 · US실적 테이블 <span id="cntUST">-</span>건<div class="info-sub">earningsapi.com · 확정/추정 구분 · 실적 다음 평일 08:00 보고<div class="info-sub" id="usList" style="color:var(--sub)">기업: …</div></div></li>
+          <li><i class="dot" style="background:#fff"></i><div>KR실적 <span id="cntKR">-</span>건 (잠정/확정)<div class="info-sub">보유 8종목(KIS 계좌) + 삼성전자 관심 · DART 과거 패턴 추정치<div class="info-sub" id="krList" style="color:var(--sub)">기업: …</div></div></li>
           <li><i class="dot" style="background:#b57a4a"></i><div>한은 GDP·GNI 8건<div class="info-sub">GDP 속보 4회 · 국민소득(잠정) 4회 · 한은 공표 일정 원문 기준</div></div></li>
           <li><i class="dot" style="background:#f472b6"></i><div>정기보고서 마감 업무 12건<div class="info-sub">3/31·5/17·8/17·11/15 × 금융메모리 PER/PBR·키움 우발부채·한국증권금융 테이블</div></div></li>
         </ul>
@@ -203,7 +203,7 @@ function moveMonth(dir){cur=(cur+dir+12)%12;render();}
 function resetMonth(){cur=0;render();}
 let EARN_W={}, EARN_H={}, EARN_T={};
 const earn=k=>(EARN_W[k]||[]).concat(EARN_H[k]||[]).concat(EARN_T[k]||[]);
-fetch('earnings.json?t='+Date.now()).then(r=>r.json()).then(j=>{EARN_W=j.watch||j.events||{};EARN_H=j.holdings||{};EARN_T=j.usTable||{};const cnt=o=>Object.values(o).reduce((a,v)=>a+v.length,0);document.getElementById('cntUS').textContent=cnt(EARN_W);document.getElementById('cntUST').textContent=cnt(EARN_T);document.getElementById('cntKR').textContent=cnt(EARN_H);document.getElementById('lastUpd').textContent=j.updated||'-';render();}).catch(()=>{});
+fetch('earnings.json?t='+Date.now()).then(r=>r.json()).then(j=>{EARN_W=j.watch||j.events||{};EARN_H=j.holdings||{};EARN_T=j.usTable||{};const cnt=o=>Object.values(o).reduce((a,v)=>a+v.length,0);document.getElementById('cntUS').textContent=cnt(EARN_W);document.getElementById('cntUST').textContent=cnt(EARN_T);document.getElementById('cntKR').textContent=cnt(EARN_H);document.getElementById('lastUpd').textContent=j.updated||'-';const nm=o=>[...new Set(Object.values(o).flat().map(l=>l.split(' ')[0]))];document.getElementById('usList').textContent='기업: '+nm(EARN_W).join(', ');document.getElementById('krList').textContent='기업: '+nm(EARN_H).join(', ');render();}).catch(()=>{});
 render();
 </script>
 </body>
