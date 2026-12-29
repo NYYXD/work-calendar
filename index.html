@@ -47,8 +47,9 @@ td.substitute .hname{color:var(--red)}
 .dot.sat{background:var(--sat)} .dot.sun{background:var(--sun)}
 
 /* todo */
-.todo-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-height:340px;overflow-y:auto}
-.todo-list li{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12.5px}
+.todo-list{list-style:none;margin:0;padding:0;max-height:660px;overflow-y:auto}
+.today-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.today-grid{grid-template-columns:1fr}}
 .today-list{list-style:none;margin:0;padding:0}
 .today-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--border);font-size:13.5px}
 .today-list li:last-child{border-bottom:none}
@@ -95,19 +96,27 @@ footer{margin-top:18px;color:#55617d;font-size:11px;text-align:center}
 </div>
     </div>
 
-    <!-- 오늘 할 일 위젯 -->
+    <!-- 해야할 일 위젯 -->
     <div class="card">
-      <h2>📌 오늘 할 일 <span id="todayCount" style="color:var(--sub);font-size:12px"></span></h2>
-      <div class="info-sub" id="todaySub" style="margin-bottom:10px"></div>
-      <ul class="today-list" id="todayList"></ul>
+      <h2>✅ 해야할 일 <span id="todoCount" style="color:var(--sub);font-size:12px">0건</span></h2>
+      <ul class="todo-list" id="todoList">
+        <li class="todo-empty">이 달의 일정이 없습니다</li>
+      </ul>
     </div>
   </div>
 
   <div class="card" style="margin-top:16px">
-    <h2>✅ 해야할 일 (전체) <span id="todoCount" style="color:var(--sub);font-size:12px">0건</span></h2>
-    <ul class="todo-list" id="todoList">
-      <li class="todo-empty">이 달의 일정이 없습니다</li>
-    </ul>
+    <h2>📌 오늘 할 일 <span id="todayCount" style="color:var(--sub);font-size:12px"></span></h2>
+    <div class="today-grid">
+      <div>
+        <div class="info-h" id="prevDate">직전 일정</div>
+        <ul class="today-list" id="prevList"></ul>
+      </div>
+      <div>
+        <div class="info-h" id="todayDate">오늘</div>
+        <ul class="today-list" id="todayList"></ul>
+      </div>
+    </div>
   </div>
   <div class="card" style="margin-top:16px">
     <h2>📌 등록 데이터 &amp; 자동 업데이트 현황</h2>
@@ -209,39 +218,44 @@ function renderTodo(){
   const items=[];
   for(let d=1;d<=31;d++){const ev=(EVENTS_2027[`${cur+1}-${d}`]||[]).concat(earn(`${cur+1}-${d}`));if(ev.length)ev.forEach(t=>items.push({d,t}));}
   document.getElementById('todoCount').textContent=items.length+'건';
-  document.getElementById('todoList').innerHTML=items.length?items.map(i=>`<li><span style="color:var(--sub)">${i.d}일</span><span style="color:${evColor(i.t)}">${i.t}</span></li>`).join(''):'<li class="todo-empty">이 달의 일정이 없습니다</li>';
+  document.getElementById('todoList').innerHTML=items.length?items.map(i=>`<li style="display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--sub)">${MONTHS[cur]} ${i.d}일</span><span style="color:${evColor(i.t)};text-align:right">${i.t}</span></li>`).join(''):'<li class="todo-empty">이 달의 일정이 없습니다</li>';
 }
 function moveMonth(dir){cur=(cur+dir+12)%12;render();}
 
 function renderToday(){
   const now=new Date(), ty=now.getFullYear();
-  const el=document.getElementById('todayList'), sub=document.getElementById('todaySub'), cnt=document.getElementById('todayCount');
-  let rows='';
+  const pd=document.getElementById('prevDate'), pl=document.getElementById('prevList');
+  const tdd=document.getElementById('todayDate'), tl=document.getElementById('todayList');
+  const cnt=document.getElementById('todayCount');
+  const item=t=>`<li><span style="color:${evColor(t)}">${t}</span></li>`;
+  let todayRows='', prevRows='';
   if(ty===YEAR){
-    const k=(now.getMonth()+1)+'-'+now.getDate();
-    const evs=(EVENTS_2027[k]||[]).concat(earn(k));
-    sub.textContent=(now.getMonth()+1)+'월 '+now.getDate()+'일 ('+DOW[now.getDay()]+')';
-    cnt.textContent=evs.length?evs.length+'건':'';
-    if(evs.length)rows=evs.map(t=>`<li><span style="color:${evColor(t)}">${t}</span></li>`).join('');
-  }
-  if(!rows){
-    const tm=(ty===YEAR)?now.getMonth()+1:1, tdCut=(ty===YEAR)?now.getDate():0;
-    const ups=[];
-    for(let m=tm;m<=12&&ups.length<6;m++){
-      for(let d=1;d<=31;d++){
-        if(ty===YEAR&&m===tm&&d<=tdCut)continue;
-        const k=m+'-'+d, e=(EVENTS_2027[k]||[]).concat(earn(k));
-        if(e.length){const dd=(ty===YEAR)?Math.max(0,Math.round((new Date(YEAR,m-1,d)-now)/86400000)):null;e.forEach(t=>ups.push({m,d,dd,t}));}
-        if(ups.length>=6)break;
+    const tk=(now.getMonth()+1)+'-'+now.getDate();
+    const tevs=(EVENTS_2027[tk]||[]).concat(earn(tk));
+    tdd.textContent='오늘 · '+(now.getMonth()+1)+'월 '+now.getDate()+'일 ('+DOW[now.getDay()]+')';
+    cnt.textContent=tevs.length?tevs.length+'건':'';
+    todayRows=tevs.length?tevs.map(item).join(''):'<li class="todo-empty" style="padding:14px 0">오늘 일정이 없습니다</li>';
+    for(let i=1;i<=14;i++){
+      const dt=new Date(now.getTime()-i*86400000);
+      if(dt.getFullYear()!==YEAR)break;
+      const k=(dt.getMonth()+1)+'-'+dt.getDate();
+      const evs=(EVENTS_2027[k]||[]).concat(earn(k));
+      if(evs.length){
+        pd.textContent='직전 일정 · '+(dt.getMonth()+1)+'월 '+dt.getDate()+'일 ('+DOW[dt.getDay()]+')';
+        prevRows=evs.map(item).join('');
+        break;
       }
     }
-    sub.textContent=(ty===YEAR?'오늘 일정 없음':'2027년 개시 전')+' · 다가오는 일정';
-    rows=ups.map(u=>`<li><span style="color:${evColor(u.t)}">${u.t}</span><span style="color:var(--sub);font-size:12px;white-space:nowrap">${u.m}/${u.d}${u.dd!=null?' (D-'+u.dd+')':''}</span></li>`).join('')||'<li class="todo-empty" style="padding:16px 0">등록된 일정이 없습니다</li>';
+    if(!prevRows){pd.textContent='직전 일정';prevRows='<li class="todo-empty" style="padding:14px 0">최근 일정이 없습니다</li>';}
+  } else {
+    tdd.textContent='오늘'; cnt.textContent='';
+    todayRows='<li class="todo-empty" style="padding:14px 0">2027년 개시 전</li>';
+    pd.textContent='직전 일정';
+    prevRows='<li class="todo-empty" style="padding:14px 0">2027년 개시 전</li>';
   }
-  el.innerHTML=rows;
+  tl.innerHTML=todayRows; pl.innerHTML=prevRows;
 }
 
-function resetMonth(){cur=0;render();}
 let EARN_W={}, EARN_H={}, EARN_T={};
 const earn=k=>(EARN_W[k]||[]).concat(EARN_H[k]||[]).concat(EARN_T[k]||[]);
 fetch('earnings.json?t='+Date.now()).then(r=>r.json()).then(j=>{EARN_W=j.watch||j.events||{};EARN_H=j.holdings||{};EARN_T=j.usTable||{};const cnt=o=>Object.values(o).reduce((a,v)=>a+v.length,0);document.getElementById('cntUS').textContent=cnt(EARN_W);document.getElementById('cntUST').textContent=cnt(EARN_T);document.getElementById('cntKR').textContent=cnt(EARN_H);document.getElementById('lastUpd').textContent=j.updated||'-';const nm=o=>[...new Set(Object.values(o).flat().map(l=>l.split(' ')[0]))];document.getElementById('usList').textContent='기업: '+nm(EARN_W).join(', ');document.getElementById('krList').textContent='기업: '+nm(EARN_H).join(', ');render();renderToday();}).catch(()=>{});
