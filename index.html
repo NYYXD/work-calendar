@@ -51,6 +51,13 @@ td.substitute .hname{color:var(--red)}
 .todo-empty{color:var(--sub);font-size:13px;text-align:center;padding:32px 0;border:1px dashed var(--border);border-radius:10px;line-height:1.7}
 .hint{margin-top:12px;font-size:11px;color:var(--sub);background:var(--card2);border-radius:8px;padding:10px;line-height:1.6}
 footer{margin-top:18px;color:#55617d;font-size:11px;text-align:center}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:4px}
+.info-list{list-style:none;margin:0;padding:0}
+.info-list li{display:flex;align-items:flex-start;gap:9px;padding:6px 0;font-size:13px;border-bottom:1px dashed var(--border)}
+.info-list li:last-child{border-bottom:none}
+.info-list .dot{margin-top:5px;flex-shrink:0}
+.info-sub{color:var(--sub);font-size:11.5px;line-height:1.4}
+.info-h{font-size:12.5px;color:var(--sub);margin:2px 0 4px;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -89,6 +96,36 @@ footer{margin-top:18px;color:#55617d;font-size:11px;text-align:center}
       <ul class="todo-list" id="todoList">
         <li class="todo-empty">이 달의 일정이 없습니다</li>
       </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>📌 등록 데이터 &amp; 자동 업데이트 현황</h2>
+    <div class="info-grid">
+      <div>
+        <div class="info-h">현재 등록된 데이터</div>
+        <ul class="info-list">
+          <li><i class="dot" style="background:var(--red)"></i><div>한국 공휴일 24일<div class="info-sub">KASI 특일정보 기준 · 대체공휴일 포함</div></div></li>
+          <li><i class="dot" style="background:#a78bfa"></i><div>미국경제지표 36건<div class="info-sub">시간당임금·CPI·PCE 각 12 · BLS/BEA 공식 일정 · 서머타임 반영 KST</div></div></li>
+          <li><i class="dot" style="background:#38bdf8"></i><div>수출데이터 36건<div class="info-sub">매월 1·11·21일 10:00 · 주말·공휴일은 다음 평일 08:00</div></div></li>
+          <li><i class="dot" style="background:#fbbf24"></i><div>주간 업무 104건<div class="info-sub">첫 평일 08:00 회의 시황자료 52 · 마지막 평일 15:30 금융/메모리/시총 테이블 52</div></div></li>
+          <li><i class="dot" style="background:#fff"></i><div>US실적 <span id="cntUS">-</span>종목 · US실적 테이블 <span id="cntUST">-</span>건<div class="info-sub">earningsapi.com · 확정/추정 구분 · 실적 다음 평일 08:00 보고</div></div></li>
+          <li><i class="dot" style="background:#fff"></i><div>KR실적 <span id="cntKR">-</span>건 (잠정/확정)<div class="info-sub">보유 8종목(KIS 계좌) + 삼성전자 관심 · DART 과거 패턴 추정치</div></div></li>
+          <li><i class="dot" style="background:#b57a4a"></i><div>한은 GDP·GNI 8건<div class="info-sub">GDP 속보 4회 · 국민소득(잠정) 4회 · 한은 공표 일정 원문 기준</div></div></li>
+          <li><i class="dot" style="background:#f472b6"></i><div>정기보고서 마감 업무 12건<div class="info-sub">3/31·5/17·8/17·11/15 × 금융메모리 PER/PBR·키움 우발부채·한국증권금융 테이블</div></div></li>
+        </ul>
+      </div>
+      <div>
+        <div class="info-h">자동 업데이트 · 매일 08:00 (KST)</div>
+        <ul class="info-list">
+          <li><i class="dot" style="background:var(--accent)"></i><div>US 실적 일정 체크<div class="info-sub">earningsapi.com 22종목 · 날짜 확정/변동 감지 → US실적 테이블 재계산 (주말·공휴일 이월)</div></div></li>
+          <li><i class="dot" style="background:var(--accent)"></i><div>보유종목 동기화<div class="info-sub">한국투자증권 잔고 조회 → 매수/매도 시 캘린더 자동 반영</div></div></li>
+          <li><i class="dot" style="background:var(--accent)"></i><div>KR 실적 감시<div class="info-sub">DART 공정공시(I002 잠정) 접수 확인 → 추정일을 실제 접수일로 교정</div></div></li>
+          <li><i class="dot" style="background:var(--accent)"></i><div>변화 시 배포·보고<div class="info-sub">변경 있을 때만 earnings.json 갱신 → GitHub Pages 재배포 → 텔레그램 보고</div></div></li>
+          <li><i class="dot" style="background:#f472b6"></i><div>정적 데이터 (수동 관리)<div class="info-sub">공휴일·미국지표·수출·주간·GDP/GNI·정기보고서 — 지시 시에만 갱신</div></div></li>
+          <li><i class="dot" style="background:#fff"></i><div>마지막 자동 갱신: <span id="lastUpd" style="color:#fff">-</span></div></li>
+        </ul>
+      </div>
     </div>
   </div>
   <footer>업무 캘린더 · 2027 공휴일 24일 + US 경제지표 일정 (BLS·BEA 공식 스케줄 기준, 서머타임 반영 한국시간) · 갱신 2026-12-29</footer>
@@ -166,7 +203,7 @@ function moveMonth(dir){cur=(cur+dir+12)%12;render();}
 function resetMonth(){cur=0;render();}
 let EARN_W={}, EARN_H={}, EARN_T={};
 const earn=k=>(EARN_W[k]||[]).concat(EARN_H[k]||[]).concat(EARN_T[k]||[]);
-fetch('earnings.json?t='+Date.now()).then(r=>r.json()).then(j=>{EARN_W=j.watch||j.events||{};EARN_H=j.holdings||{};EARN_T=j.usTable||{};render();}).catch(()=>{});
+fetch('earnings.json?t='+Date.now()).then(r=>r.json()).then(j=>{EARN_W=j.watch||j.events||{};EARN_H=j.holdings||{};EARN_T=j.usTable||{};const cnt=o=>Object.values(o).reduce((a,v)=>a+v.length,0);document.getElementById('cntUS').textContent=cnt(EARN_W);document.getElementById('cntUST').textContent=cnt(EARN_T);document.getElementById('cntKR').textContent=cnt(EARN_H);document.getElementById('lastUpd').textContent=j.updated||'-';render();}).catch(()=>{});
 render();
 </script>
 </body>
