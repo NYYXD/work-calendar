@@ -73,7 +73,7 @@ footer{margin-top:18px;color:#55617d;font-size:11px;text-align:center}
       <div class="legend">
 <span><i class="dot" style="background:#a78bfa"></i>미국경제지표</span>
 <span><i class="dot" style="background:#38bdf8"></i>수출데이터</span>
-<span><i class="dot" style="background:#38bdf8"></i>US실적 테이블</span>
+<span><i class="dot" style="background:#34d399"></i>US실적 테이블</span>
 <span><i class="dot" style="background:#fff"></i>US실적</span>
 <span><i class="dot" style="background:#fff"></i>KR실적</span>
 <span><i class="dot" style="background:#fbbf24"></i>회의 시황자료</span>
@@ -124,7 +124,7 @@ const EVENTS_2027 = {
 '11-1':["08:00 회의 시황자료", "10:00 수출데이터"], '11-5':["15:30 금융, 메모리, 시가총액 테이블", "21:30 US 시간당임금"], '11-8':["08:00 회의 시황자료"], '11-10':["21:30 US CPI"], '11-11':["10:00 수출데이터"], '11-12':["15:30 금융, 메모리, 시가총액 테이블"], '11-15':["08:00 회의 시황자료", "금융메모리 PER/PBR 업데이트", "키움증권 우발부채", "한국증권금융 테이블"], '11-19':["15:30 금융, 메모리, 시가총액 테이블"], '11-22':["08:00 수출데이터", "08:00 회의 시황자료"], '11-24':["22:30 US PCE"], '11-26':["15:30 금융, 메모리, 시가총액 테이블"], '11-29':["08:00 회의 시황자료"],
 '12-8':["08:00 GDP,GNI 잠정치"], '12-1':["10:00 수출데이터"], '12-3':["15:30 금융, 메모리, 시가총액 테이블", "22:30 US 시간당임금"], '12-6':["08:00 회의 시황자료"], '12-10':["15:30 금융, 메모리, 시가총액 테이블", "22:30 US CPI"], '12-13':["08:00 수출데이터", "08:00 회의 시황자료"], '12-17':["15:30 금융, 메모리, 시가총액 테이블"], '12-20':["08:00 회의 시황자료"], '12-21':["10:00 수출데이터"], '12-22':["22:30 US PCE"], '12-24':["15:30 금융, 메모리, 시가총액 테이블"], '12-28':["08:00 회의 시황자료"], '12-31':["15:30 금융, 메모리, 시가총액 테이블"],
 };
-const evColor=t=>t.includes('CPI')||t.includes('PCE')||t.includes('시간당임금')?'#a78bfa':t.includes('US실적 테이블')?'#38bdf8':t.includes('수출')?'#38bdf8':t.includes('GDP')||t.includes('GNI')?'#b57a4a':t.includes('PER/PBR')||t.includes('우발부채')||t.includes('한국증권금융')?'#f472b6':t.includes('회의')||t.includes('테이블')?'#fbbf24':t.includes('실적')?'#ffffff':'var(--accent)';
+const evColor=t=>t.includes('CPI')||t.includes('PCE')||t.includes('시간당임금')?'#a78bfa':t.includes('US실적 테이블')?'#34d399':t.includes('수출')?'#38bdf8':t.includes('GDP')||t.includes('GNI')?'#b57a4a':t.includes('PER/PBR')||t.includes('우발부채')||t.includes('한국증권금융')?'#f472b6':t.includes('회의')||t.includes('테이블')?'#fbbf24':t.includes('실적')?'#ffffff':'var(--accent)';
 const YEAR=2027, MONTHS=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
 const DOW=['일','월','화','수','목','금','토'];
 let cur=0; // 2026년이라면 11월쯤 보여주되 기본은 1월
